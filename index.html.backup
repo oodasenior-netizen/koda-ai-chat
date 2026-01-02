@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="custom">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koda AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@latest/dist/full.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        :root {
+            /* Dark Red, Platinum, Black Color Scheme */
+            --color-dark-red: #8B0000;
+            --color-bright-red: #DC143C;
+            --color-red-accent: #FF6B6B;
+            --color-platinum: #E8E8E8;
+            --color-light-platinum: #F5F5F5;
+            --color-dark-platinum: #D0D0D0;
+            --color-black: #0A0E27;
+            --color-dark-black: #050810;
+            --color-gray-dark: #1A1F3A;
+            --color-gray-light: #2A3050;
+            
+            /* DaisyUI color overrides */
+            --color-base-100: oklch(6% 0 0);
+            --color-base-200: oklch(12% 0 0);
+            --color-base-300: oklch(18% 0 0);
+            --color-base-content: oklch(92% 0 0);
+            --color-primary: oklch(50% 0.25 0);
+            --color-primary-content: oklch(100% 0 0);
+            --color-secondary: oklch(85% 0.08 0);
+            --color-secondary-content: oklch(10% 0 0);
+            --color-accent: oklch(60% 0.20 0);
+            --color-accent-content: oklch(100% 0 0);
+            --color-neutral: oklch(30% 0 0);
+            --color-neutral-content: oklch(98% 0 0);
+            --color-info: oklch(60% 0.20 0);
+            --color-info-content: oklch(100% 0 0);
+            --color-success: oklch(65% 0.18 0);
+            --color-success-content: oklch(100% 0 0);
+            --color-warning: oklch(75% 0.22 0);
+            --color-warning-content: oklch(100% 0 0);
+            --color-error: oklch(55% 0.25 0);
+            --color-error-content: oklch(100% 0 0);
+            --radius-selector: 1rem;
+            --radius-field: 0.5rem;
+            --radius-box: 1rem;
+            --size-selector: 0.25rem;
+            --size-field: 0.25rem;
+            --border: 1px;
+            --depth: 1;
+            --noise: 1;
+        }
+
+        /* Custom theme mapping for DaisyUI */
+        [data-theme="custom"] {
+            color-scheme: dark;
+            --b1: var(--color-base-100);
+            --b2: var(--color-base-200);
+            --b3: var(--color-base-300);
+            --bc: var(--color-base-content);
+            --p: var(--color-primary);
+            --pc: var(--color-primary-content);
+            --s: var(--color-secondary);
+            --sc: var(--color-secondary-content);
+            --a: var(--color-accent);
+            --ac: var(--color-accent-content);
+            --n: var(--color-neutral);
+            --nc: var(--color-neutral-content);
+            --in: var(--color-info);
+            --inc: var(--color-info-content);
+            --su: var(--color-success);
+            --suc: var(--color-success-content);
+            --wa: var(--color-warning);
+            --wac: var(--color-warning-content);
+            --er: var(--color-error);
+            --erc: var(--color-error-content);
+        }
+
+        /* Light theme overrides for white text */
+        [data-theme="light"] {
+            --bc: white !important;
+            --pc: white !important;
+            --sc: white !important;
+            --ac: white !important;
+            --nc: white !important;
+            --inc: white !important;
+            --suc: white !important;
+            --wac: white !important;
+            --erc: white !important;
+        }
+
+        [data-theme="light"] .chat-bubble {
+            color: var(--text-color, inherit) !important;
+        }
+
+        [data-theme="light"] .chat-bubble-primary {
+            color: var(--text-color, inherit) !important;
+        }
+
+        body {
+            @apply h-screen overflow-hidden font-sans;
+            background: linear-gradient(135deg, #050810 0%, #0A0E27 50%, #1A1F3A 100%);
+            background-attachment: fixed;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        /* Glassmorphism Base */
+        .glass {
+            @apply backdrop-blur-xl bg-white/[0.08] border border-white/[0.15];
+            backdrop-filter: blur(16px) saturate(180%);
+            -webkit-backdrop-filter: blur(16px) saturate(180%);
+        }
+
+        .glass-strong {
+            @apply backdrop-blur-2xl bg-white/[0.12] border border-white/[0.2];
+            backdrop-filter: blur(20px) saturate(180%);
+            -webkit-backdrop-filter: blur(20px) saturate(180%);
+        }
+        /* Glassmorphism Base */
+        .glass {
+            @apply backdrop-blur-xl bg-white/[0.08] border border-white/[0.15];
+        }
+
+        .glass-strong {
+            @apply backdrop-blur-2xl bg-white/[0.12] border border-white/[0.2];
+        }
+
+        /* Chat bubble styling with glassmorphism */
+        .chat-bubble {
+            @apply px-4 py-3 rounded-xl max-w-xs lg:max-w-md break-words backdrop-blur-md border border-white/[0.1];
+        }
+
+        .chat-bubble-primary {
+            @apply bg-gradient-to-br from-red-700/60 to-red-900/50 text-platinum backdrop-blur-md border border-red-500/30 shadow-lg shadow-red-900/20;
+        }
+
+        .chat-bubble-secondary {
+            @apply bg-gradient-to-br from-gray-700/40 to-gray-900/30 text-platinum backdrop-blur-md border border-platinum/20 shadow-lg shadow-black/30;
+        }
+
+        /* Scrollbar styling */
+        #chat-container::-webkit-scrollbar {
+            @apply w-2;
+        }
+
+        #chat-container::-webkit-scrollbar-track {
+            @apply bg-black/30;
+        }
+
+        #chat-container::-webkit-scrollbar-thumb {
+            @apply bg-gradient-to-b from-red-600 to-red-900 rounded-full;
+        }
+
+        #chat-container::-webkit-scrollbar-thumb:hover {
+            @apply from-red-500 to-red-800;
+        }
+
+        .typing {
+            @apply italic text-platinum/70;
+        }
+
+        /* Sidebar styling */
+        .sidebar-menu {
+            @apply space-y-2;
+        }
+
+        .sidebar-menu a {
+            @apply flex items-center gap-3 px-4 py-2 rounded-lg transition-all hover:bg-white/10 hover:border hover:border-white/[0.15];
+        }
+
+        .sidebar-menu a.active {
+            @apply bg-gradient-to-r from-red-700 to-red-900 text-platinum border border-red-500/50;
+        }
+
+        /* Toolbar button styling */
+        .toolbar-btn {
+            @apply btn btn-circle btn-ghost btn-sm transition-all hover:bg-white/10 hover:shadow-lg hover:shadow-red-900/30 tooltip;
+        }
+
+        /* Button gradient and glass styling */
+        .btn {
+            @apply transition-all duration-200;
+        }
+
+        .btn-primary {
+            @apply bg-gradient-to-r from-red-700 to-red-900 border-0 hover:from-red-600 hover:to-red-800 text-platinum shadow-lg shadow-red-900/40;
+        }
+
+        .btn-outline {
+            @apply border-platinum/40 text-platinum hover:bg-white/10 hover:border-red-500;
+        }
+
+        .btn-ghost {
+            @apply text-platinum hover:bg-white/10;
+        }
+
+        /* Input fields with glass */
+        .textarea {
+            @apply glass text-platinum placeholder-platinum/40;
+        }
+
+        /* Notes system styling */
+        .toolbar-btn {
+            @apply btn btn-ghost btn-sm btn-circle tooltip;
+        }
+
+        .toolbar-btn:hover {
+            @apply bg-red-900/30;
+        }
+
+        /* Selection tooltip */
+        #selection-tooltip {
+            @apply animate-fade-in;
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .animate-fade-in {
+            animation: fade-in 0.2s ease-out;
+        }
+
+        .select {
+            @apply glass text-platinum;
+        }
+
+        .input {
+            @apply glass text-platinum placeholder-platinum/40;
+        }
+
+        /* Cards and containers with glassmorphism */
+        .navbar {
+            @apply glass border-b border-white/[0.1] bg-gradient-to-r from-black/40 to-red-900/20;
+        }
+
+        .drawer-side {
+            @apply glass border-r border-white/[0.1] bg-gradient-to-b from-black/60 to-red-950/30 backdrop-blur-2xl;
+        }
+
+        .menu {
+            @apply bg-transparent;
+        }
+
+        .menu li > a {
+            @apply text-platinum/90;
+        }
+
+        .menu li.menu-title > span {
+            @apply text-red-400/80 font-bold text-xs tracking-widest;
+        }
+
+        /* Mode selector buttons */
+        #mode-brainstorm,
+        #mode-web,
+        #mode-code,
+        #mode-image {
+            @apply glass;
+        }
+
+        #mode-brainstorm.btn-primary {
+            @apply bg-gradient-to-r from-red-600 to-red-800 border-0 shadow-lg shadow-red-900/50;
+        }
+
+        /* Chat interface background */
+        .drawer-content {
+            @apply bg-gradient-to-br from-black via-gray-900 to-red-950/20;
+        }
+
+        /* Right toolbar background */
+        .w-20 {
+            @apply bg-gradient-to-b from-black/60 to-red-950/30 glass border-l border-white/[0.1];
+        }
+
+        /* Dividers */
+        .divider {
+            @apply bg-gradient-to-r from-transparent via-platinum/20 to-transparent;
+        }
+
+        /* Dropdown menu glass effect */
+        .dropdown-content {
+            @apply glass bg-gradient-to-b from-gray-800/80 to-black/80 border border-white/[0.1];
+        }
+
+        /* Badge styling */
+        .badge {
+            @apply bg-gradient-to-r from-red-600 to-red-800 border-0;
+        }
+
+        /* Loading/typing indicator */
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+
+        .typing {
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        /* Smooth transitions for theme changes */
+        * {
+            @apply transition-colors duration-300;
+        }
+
+        /* Gradient text effect for logo */
+        .text-gradient {
+            @apply bg-gradient-to-r from-red-500 to-red-700 bg-clip-text text-transparent;
+        }
+    </style>
+</head>
+<body class="h-screen bg-base-100">
+  <!-- Drawer for Left Sidebar -->
+  <div class="drawer drawer-open h-full">
+    <input id="drawer-toggle" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content flex flex-1 flex-col h-full">
+      <!-- Top Navigation Bar -->
+      <div class="navbar glass border-b border-white/[0.1] bg-gradient-to-r from-black/40 to-red-900/20">
+        <div class="flex-1">
+          <label for="drawer-toggle" class="btn btn-circle btn-ghost">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </label>
+          <span class="btn btn-ghost normal-case text-xl ml-2">
+            <img src="kodalogo.jpg" alt="Koda AI" class="w-8 h-8 mr-2 rounded object-contain">
+            <span class="text-gradient font-bold text-xl">Koda AI</span>
+          </span>
+          <div class="flex-1 flex items-center ml-6 px-4">
+            <span class="text-platinum/70 text-sm font-semibold">Chat:</span>
+            <span id="chat-title" class="text-platinum ml-2 text-base font-medium truncate">New Chat</span>
+          </div>
+        </div>
+        <div class="flex-none gap-2">
+          <button class="btn btn-ghost btn-sm" id="edit-title-btn" data-tip="Edit Chat Title">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-4 h-4 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="delete-chat-btn" data-tip="Delete Chat">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-4 h-4 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+          </button>
+          <button class="btn btn-ghost btn-circle" id="notifications-btn" data-tip="Notifications">
+            <div class="indicator">
+              <span class="indicator-item badge badge-primary badge-sm">0</span>
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+              </svg>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Content Area -->
+      <div class="flex flex-1 overflow-hidden">
+        <!-- Middle: Chat Interface -->
+        <div class="flex-1 flex flex-col bg-base-100">
+          <!-- Mode Selectors -->
+          <div class="p-4 glass border-b border-white/[0.1] bg-gradient-to-r from-black/30 to-red-950/20">
+            <div class="flex gap-2 flex-wrap">
+              <button class="btn btn-sm btn-outline btn-primary" id="mode-brainstorm" data-mode="brainstorm">
+                💭 Brainstorm
+              </button>
+              <button class="btn btn-sm btn-outline" id="mode-web" data-mode="web" disabled>
+                🌐 Web Search
+              </button>
+              <button class="btn btn-sm btn-outline" id="mode-code" data-mode="code" disabled>
+                </> Code
+              </button>
+              <button class="btn btn-sm btn-outline" id="mode-image" data-mode="image" disabled>
+                🖼️ Image
+              </button>
+              <div class="dropdown dropdown-end">
+                <button class="btn btn-sm btn-outline">
+                  ⋮ More
+                </button>
+                <ul class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-52">
+                  <li><a>Research Mode</a></li>
+                  <li><a>Explain Mode</a></li>
+                  <li><a>Debug Mode</a></li>
+                  <li><hr class="my-2"></li>
+                  <li><a>Clear Chat</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chat Container -->
+          <div id="chat-container" class="flex-1 overflow-y-auto p-6 space-y-4 bg-gradient-to-br from-black via-gray-900/20 to-red-950/10"></div>
+
+          <!-- Input Area -->
+          <div id="input-area" class="p-4 glass border-t border-white/[0.1] bg-gradient-to-r from-black/40 to-red-950/20">
+            <div class="flex gap-3">
+              <textarea 
+                id="user-input" 
+                class="textarea textarea-bordered textarea-lg flex-1 resize-none" 
+                rows="3" 
+                placeholder="Ask me anything... (Shift+Enter for new line)">
+              </textarea>
+              <button id="send-btn" class="btn btn-primary btn-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5">
+                  <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H.75a.75.75 0 000 1.5h4.232l-2.432 7.905a.75.75 0 00.926.94l15-6.75a.75.75 0 000-1.38l-15-6.75z"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Vertical Toolbar -->
+        <div class="w-20 glass border-l border-white/[0.1] bg-gradient-to-b from-black/60 to-red-950/30 flex flex-col items-center py-6 space-y-4">
+          <button class="toolbar-btn" data-tip="Attach Files">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+            </svg>
+          </button>
+          <div class="divider divider-horizontal my-2 w-8"></div>
+          <button class="toolbar-btn" data-tip="Search" disabled>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </button>
+          <button class="toolbar-btn" data-tip="Export Chat">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8m0 8l-4-4m4 4l4-4"></path>
+            </svg>
+          </button>
+          <div class="divider divider-horizontal my-2 w-8"></div>
+          <button class="toolbar-btn" id="notes-toolbar-btn" data-tip="Notes">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+          </button>
+          <button class="toolbar-btn" id="settings-toolbar-btn" data-tip="Settings">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes Panel -->
+    <div id="notes-panel" class="fixed top-0 right-0 h-full w-96 glass border-l border-white/[0.1] bg-gradient-to-b from-black/60 to-red-950/30 backdrop-blur-2xl transform translate-x-full transition-transform duration-300 ease-in-out z-50">
+      <div class="flex flex-col h-full">
+        <!-- Notes Header -->
+        <div class="flex items-center justify-between p-4 border-b border-white/[0.1]">
+          <h3 class="text-lg font-semibold text-platinum flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            Notes
+          </h3>
+          <button id="close-notes-btn" class="btn btn-ghost btn-sm btn-circle">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-4 h-4 stroke-current">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Notes Content -->
+        <div class="flex-1 overflow-hidden">
+          <!-- Add Note Section -->
+          <div class="p-4 border-b border-white/[0.1]">
+            <button id="add-note-btn" class="btn btn-primary btn-sm w-full gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-4 h-4 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg>
+              Add Note
+            </button>
+          </div>
+
+          <!-- Notes List -->
+          <div id="notes-list" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <!-- Notes will be dynamically added here -->
+          </div>
+        </div>
+
+        <!-- Notes Footer -->
+        <div class="p-4 border-t border-white/[0.1]">
+          <div class="text-xs text-platinum/60 text-center">
+            Highlight text in chat to add notes
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Left Sidebar -->
+    <div class="drawer-side">
+      <label for="drawer-toggle" class="drawer-overlay"></label>
+      <div class="menu p-4 w-80 glass text-platinum min-h-full border-r border-white/[0.1] bg-gradient-to-b from-black/60 to-red-950/30 backdrop-blur-2xl">
+        <!-- Logo Section -->
+        <div class="flex items-center gap-2 mb-6 px-2">
+          <div class="text-3xl">⚡</div>
+          <div>
+            <h1 class="text-xl font-bold text-primary">AI Agent</h1>
+            <p class="text-xs text-base-content/60">Coding Assistant</p>
+          </div>
+        </div>
+
+        <!-- New Chat Button -->
+        <button class="btn btn-primary w-full mb-6 gap-2" id="new-chat-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+          </svg>
+          New Chat
+        </button>
+
+        <!-- Divider -->
+        <div class="divider my-2"></div>
+
+        <!-- Navigation Menu -->
+        <ul class="sidebar-menu mb-6">
+          <li class="menu-title">
+            <span>NAVIGATION</span>
+          </li>
+          <li>
+            <a href="#" id="nav-history" class="gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              History
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-categories" class="gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"></path>
+              </svg>
+              AI Modes
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-library" class="gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C6.5 6.253 2 10.998 2 17s4.5 10.747 10 10.747c5.5 0 10-4.998 10-10.747S17.5 6.253 12 6.253z"></path>
+              </svg>
+              Library
+            </a>
+          </li>
+        </ul>
+
+        <div class="divider my-2"></div>
+
+        <!-- Account Section -->
+        <ul class="sidebar-menu mb-6">
+          <li class="menu-title">
+            <span>ACCOUNT</span>
+          </li>
+          <li>
+            <a href="#" id="nav-auth" class="gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              Sign In
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-settings" class="gap-3">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-5 h-5 stroke-current">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              Settings
+            </a>
+          </li>
+        </ul>
+
+        <div class="divider my-2"></div>
+
+        <!-- Theme Selector -->
+        <ul class="sidebar-menu">
+          <li class="menu-title">
+            <span>THEME</span>
+          </li>
+          <li>
+            <select id="theme-selector" class="select select-bordered select-sm w-full">
+              <option value="light">Light</option>
+              <option value="dark">Default Dark</option>
+              <option value="dracula">Dracula</option>
+            </select>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+    <script>
+        const chatContainer = document.getElementById('chat-container');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const themeSelector = document.getElementById('theme-selector');
+
+        // Replace with your xAI API key (get it from https://console.x.ai)
+        const API_KEY = 'YOUR_XAI_API_KEY_HERE'; 
+        const API_URL = 'https://api.x.ai/v1/chat/completions';
+        const MODEL = 'grok-4'; // Common models: grok-4, grok-4-0709, grok-beta, etc. Check console.x.ai for available ones
+
+        let messages = []; // Current conversation history
+        let currentMode = 'brainstorm'; // Current AI mode
+        let currentChatId = null; // Current chat node ID
+        let conversationMemory = []; // Long-term memory across chats
+        let chatSessions = {}; // All chat sessions storage
+
+        const STORAGE_KEYS = {
+            CHATS: 'agent-chats',
+            MEMORY: 'agent-memory',
+            THEME: 'app-theme',
+            CURRENT_CHAT: 'agent-current-chat',
+            NOTES: 'koda-notes'
+        };
+
+        // ==================== NOTES SYSTEM ====================
+
+        let userNotes = []; // Array of note objects
+        let notesPanelVisible = false;
+
+        /**
+         * Note object structure:
+         * {
+         *   id: string,
+         *   content: string,
+         *   subject: string,
+         *   keywords: string[],
+         *   timestamp: number,
+         *   chatId: string,
+         *   source: 'manual' | 'highlight'
+         * }
+         */
+
+        /**
+         * Initialize notes system
+         */
+        function initializeNotes() {
+            loadNotes();
+            setupNotesEventListeners();
+            setupTextSelection();
+        }
+
+        /**
+         * Load notes from localStorage
+         */
+        function loadNotes() {
+            const savedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+            userNotes = savedNotes ? JSON.parse(savedNotes) : [];
+            renderNotes();
+        }
+
+        /**
+         * Save notes to localStorage
+         */
+        function saveNotes() {
+            localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(userNotes));
+        }
+
+        /**
+         * Toggle notes panel visibility
+         */
+        function toggleNotesPanel() {
+            const panel = document.getElementById('notes-panel');
+            notesPanelVisible = !notesPanelVisible;
+
+            if (notesPanelVisible) {
+                panel.classList.remove('translate-x-full');
+                panel.classList.add('translate-x-0');
+            } else {
+                panel.classList.remove('translate-x-0');
+                panel.classList.add('translate-x-full');
+            }
+        }
+
+        /**
+         * Setup event listeners for notes functionality
+         */
+        function setupNotesEventListeners() {
+            // Notes toolbar button
+            document.getElementById('notes-toolbar-btn').addEventListener('click', toggleNotesPanel);
+
+            // Close notes panel
+            document.getElementById('close-notes-btn').addEventListener('click', toggleNotesPanel);
+
+            // Add note button
+            document.getElementById('add-note-btn').addEventListener('click', () => {
+                showAddNoteModal();
+            });
+        }
+
+        /**
+         * Setup text selection functionality
+         */
+        function setupTextSelection() {
+            // Listen for text selection in chat messages
+            document.addEventListener('mouseup', handleTextSelection);
+            document.addEventListener('keyup', handleTextSelection);
+        }
+
+        /**
+         * Handle text selection in chat
+         */
+        function handleTextSelection() {
+            const selection = window.getSelection();
+            const selectedText = selection.toString().trim();
+
+            if (selectedText && isSelectionInChatBubble(selection)) {
+                showSelectionTooltip(selection, selectedText);
+            } else {
+                hideSelectionTooltip();
+            }
+        }
+
+        /**
+         * Check if selection is within a chat bubble
+         */
+        function isSelectionInChatBubble(selection) {
+            const range = selection.getRangeAt(0);
+            let element = range.commonAncestorContainer;
+
+            // If it's a text node, get the parent element
+            if (element.nodeType === Node.TEXT_NODE) {
+                element = element.parentElement;
+            }
+
+            // Walk up the DOM to find if we're in a chat bubble
+            while (element && element !== document.body) {
+                if (element.classList && element.classList.contains('chat-bubble')) {
+                    return true;
+                }
+                element = element.parentElement;
+            }
+
+            return false;
+        }
+
+        /**
+         * Show tooltip for selected text
+         */
+        function showSelectionTooltip(selection, selectedText) {
+            hideSelectionTooltip(); // Remove existing tooltip
+
+            const range = selection.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+
+            const tooltip = document.createElement('div');
+            tooltip.id = 'selection-tooltip';
+            tooltip.className = 'fixed z-50 bg-base-100 border border-primary rounded-lg shadow-lg p-2';
+
+            const quickSaveBtn = document.createElement('button');
+            quickSaveBtn.className = 'btn btn-outline btn-primary btn-xs mr-1';
+            quickSaveBtn.textContent = '💾 Quick Save';
+            quickSaveBtn.title = 'Save with auto-generated subject and keywords';
+            quickSaveBtn.addEventListener('click', () => quickSaveNoteFromSelection(selectedText));
+
+            const editBtn = document.createElement('button');
+            editBtn.className = 'btn btn-primary btn-xs mr-1';
+            editBtn.textContent = '📝 Add & Edit';
+            editBtn.title = 'Add note and open editor';
+            editBtn.addEventListener('click', () => addNoteFromSelection(selectedText));
+
+            const appendBtn = document.createElement('button');
+            appendBtn.className = 'btn btn-secondary btn-xs';
+            appendBtn.textContent = '➕ Append';
+            appendBtn.title = 'Append to an existing note';
+            appendBtn.addEventListener('click', () => showAppendToNoteModal(selectedText));
+
+            tooltip.appendChild(quickSaveBtn);
+            tooltip.appendChild(editBtn);
+            tooltip.appendChild(appendBtn);
+
+            tooltip.style.left = `${rect.left + (rect.width / 2) - 50}px`;
+            tooltip.style.top = `${rect.top - 40}px`;
+
+            document.body.appendChild(tooltip);
+        }
+
+        /**
+         * Hide selection tooltip
+         */
+        function hideSelectionTooltip() {
+            const existing = document.getElementById('selection-tooltip');
+            if (existing) {
+                existing.remove();
+            }
+        }
+
+        /**
+         * Quick save note from selected text (auto-generated metadata)
+         */
+        function quickSaveNoteFromSelection(selectedText) {
+            hideSelectionTooltip();
+
+            // Extract keywords from selection
+            const keywords = extractKeywords(selectedText);
+
+            // Determine subject/topic
+            const subject = determineSubject(selectedText);
+
+            const note = {
+                id: Date.now().toString(),
+                content: selectedText,
+                subject: subject,
+                keywords: keywords,
+                timestamp: Date.now(),
+                chatId: currentChatId,
+                source: 'highlight'
+            };
+
+            userNotes.unshift(note); // Add to beginning
+            saveNotes();
+            renderNotes();
+
+            // Open notes panel if not already open
+            if (!notesPanelVisible) {
+                toggleNotesPanel();
+            }
+
+            showToast('Note saved successfully!', 'success');
+        }
+
+        /**
+         * Add note from selected text (opens edit modal)
+         */
+        function addNoteFromSelection(selectedText) {
+            hideSelectionTooltip();
+
+            // Extract keywords from selection
+            const keywords = extractKeywords(selectedText);
+
+            // Determine subject/topic
+            const subject = determineSubject(selectedText);
+
+            const note = {
+                id: Date.now().toString(),
+                content: selectedText,
+                subject: subject,
+                keywords: keywords,
+                timestamp: Date.now(),
+                chatId: currentChatId,
+                source: 'highlight'
+            };
+
+            userNotes.unshift(note); // Add to beginning
+            saveNotes();
+            renderNotes();
+
+            // Open notes panel if not already open
+            if (!notesPanelVisible) {
+                toggleNotesPanel();
+            }
+
+            // Open edit modal immediately for customization
+            showEditNoteModal(note);
+        }
+
+        /**
+         * Append highlighted text to an existing note
+         */
+        function appendToExistingNote(noteId, selectedText) {
+            const note = userNotes.find(n => n.id === noteId);
+            if (!note) {
+                showToast('Note not found', 'error');
+                return;
+            }
+
+            note.content += `\n${selectedText}`;
+            note.timestamp = Date.now(); // Update timestamp
+
+            saveNotes();
+            renderNotes();
+            showToast('Text appended to note successfully!', 'success');
+        }
+
+        /**
+         * Show modal to select a note for appending
+         */
+        function showAppendToNoteModal(selectedText) {
+            const modal = document.createElement('div');
+            modal.className = 'modal modal-open';
+            modal.innerHTML = `
+                <div class="modal-box glass">
+                    <h3 class="font-bold text-lg mb-4">Append to Existing Note</h3>
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Select Note</span>
+                        </label>
+                        <select id="note-select" class="select select-bordered">
+                            ${userNotes.map(note => `<option value="${note.id}">${note.subject || 'General'}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="modal-action">
+                        <button class="btn" onclick="this.closest('.modal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="appendToSelectedNote('${selectedText}')">Append</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        /**
+         * Append selected text to the chosen note
+         */
+        function appendToSelectedNote(selectedText) {
+            const noteId = document.getElementById('note-select').value;
+            appendToExistingNote(noteId, selectedText);
+
+            // Close modal
+            document.querySelector('.modal').remove();
+        }
+
+        /**
+         * Extract keywords from text
+         */
+        function extractKeywords(text) {
+            // Simple keyword extraction - split by spaces and filter common words
+            const words = text.toLowerCase().split(/\W+/).filter(word =>
+                word.length > 3 &&
+                !['that', 'this', 'with', 'from', 'they', 'have', 'been', 'were', 'what', 'when', 'where', 'which', 'their', 'said', 'each', 'will', 'about', 'would', 'there', 'could', 'other'].includes(word)
+            );
+
+            // Return unique keywords, max 5
+            return [...new Set(words)].slice(0, 5);
+        }
+
+        /**
+         * Determine subject/topic from text
+         */
+        function determineSubject(text) {
+            // Simple subject detection based on first few words
+            const firstWords = text.split(/\s+/).slice(0, 3).join(' ');
+            return firstWords.length > 30 ? firstWords.substring(0, 30) + '...' : firstWords;
+        }
+
+        /**
+         * Show modal for adding manual note
+         */
+        function showAddNoteModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal modal-open';
+            modal.innerHTML = `
+                <div class="modal-box glass">
+                    <h3 class="font-bold text-lg mb-4">Add New Note</h3>
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Subject/Topic</span>
+                        </label>
+                        <input type="text" id="note-subject" placeholder="Enter subject or topic" class="input input-bordered">
+                    </div>
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Keywords (comma-separated)</span>
+                        </label>
+                        <input type="text" id="note-keywords" placeholder="keyword1, keyword2, keyword3" class="input input-bordered">
+                    </div>
+                    <div class="form-control mb-6">
+                        <label class="label">
+                            <span class="label-text">Note Content</span>
+                        </label>
+                        <textarea id="note-content" placeholder="Enter your note..." class="textarea textarea-bordered" rows="4"></textarea>
+                    </div>
+                    <div class="modal-action">
+                        <button class="btn" onclick="this.closest('.modal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="saveManualNote()">Save Note</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        /**
+         * Save manual note from modal
+         */
+        function saveManualNote() {
+            const subject = document.getElementById('note-subject').value.trim();
+            const keywordsText = document.getElementById('note-keywords').value.trim();
+            const content = document.getElementById('note-content').value.trim();
+
+            if (!content) {
+                showToast('Please enter note content', 'error');
+                return;
+            }
+
+            const keywords = keywordsText ? keywordsText.split(',').map(k => k.trim()).filter(k => k) : [];
+
+            const note = {
+                id: Date.now().toString(),
+                content: content,
+                subject: subject || 'General',
+                keywords: keywords,
+                timestamp: Date.now(),
+                chatId: currentChatId,
+                source: 'manual'
+            };
+
+            userNotes.unshift(note);
+            saveNotes();
+            renderNotes();
+
+            // Open notes panel if not already open
+            if (!notesPanelVisible) {
+                toggleNotesPanel();
+            }
+
+            // Close modal
+            document.querySelector('.modal').remove();
+            showToast('Note added successfully!', 'success');
+        }
+
+        /**
+         * Render notes in the panel
+         */
+        function renderNotes() {
+            const notesList = document.getElementById('notes-list');
+            notesList.innerHTML = '';
+
+            if (userNotes.length === 0) {
+                notesList.innerHTML = `
+                    <div class="text-center text-platinum/60 py-8">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-12 h-12 mx-auto mb-4 stroke-current opacity-50">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <p>No notes yet</p>
+                        <p class="text-sm">Highlight text in chat to add notes</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Group notes by subject
+            const groupedNotes = {};
+            userNotes.forEach(note => {
+                const subject = note.subject || 'General';
+                if (!groupedNotes[subject]) {
+                    groupedNotes[subject] = [];
+                }
+                groupedNotes[subject].push(note);
+            });
+
+            // Render grouped notes
+            Object.keys(groupedNotes).forEach(subject => {
+                const subjectDiv = document.createElement('div');
+                subjectDiv.className = 'mb-4';
+
+                subjectDiv.innerHTML = `
+                    <h4 class="text-sm font-semibold text-primary mb-2 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-4 h-4 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zM21 5a2 2 0 00-2-2h-4a2 2 0 00-2 2v12a4 4 0 004 4h4a2 2 0 002-2V5z"></path>
+                        </svg>
+                        ${subject}
+                    </h4>
+                `;
+
+                groupedNotes[subject].forEach(note => {
+                    const noteDiv = document.createElement('div');
+                    noteDiv.className = 'bg-base-100/50 rounded-lg p-3 mb-2 border border-white/[0.1]';
+
+                    const keywordsHtml = note.keywords && note.keywords.length > 0
+                        ? `<div class="flex flex-wrap gap-1 mt-2">${note.keywords.map(k => `<span class="badge badge-primary badge-xs">${k}</span>`).join('')}</div>`
+                        : '';
+
+                    const date = new Date(note.timestamp).toLocaleDateString();
+                    const sourceIcon = note.source === 'highlight' ? '✨' : '📝';
+
+                    noteDiv.innerHTML = `
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="flex items-center gap-2 text-xs text-platinum/60">
+                                <span>${sourceIcon}</span>
+                                <span>${date}</span>
+                            </div>
+                            <div class="flex gap-1">
+                                <button class="btn btn-ghost btn-xs" onclick="editNote('${note.id}')" title="Edit note">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-3 h-3 stroke-current">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </button>
+                                <button class="btn btn-ghost btn-xs" onclick="deleteNote('${note.id}')" title="Delete note">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="w-3 h-3 stroke-current">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-platinum leading-relaxed">${note.content}</p>
+                        ${keywordsHtml}
+                    `;
+
+                    subjectDiv.appendChild(noteDiv);
+                });
+
+                notesList.appendChild(subjectDiv);
+            });
+        }
+
+        /**
+         * Edit a note
+         */
+        function editNote(noteId) {
+            const note = userNotes.find(n => n.id === noteId);
+            if (!note) return;
+
+            showEditNoteModal(note);
+        }
+
+        /**
+         * Show modal for editing a note
+         */
+        function showEditNoteModal(note) {
+            const modal = document.createElement('div');
+            modal.className = 'modal modal-open';
+            modal.innerHTML = `
+                <div class="modal-box glass">
+                    <h3 class="font-bold text-lg mb-4">Edit Note</h3>
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Subject/Topic</span>
+                        </label>
+                        <input type="text" id="edit-note-subject" value="${note.subject || ''}" placeholder="Enter subject or topic" class="input input-bordered">
+                    </div>
+                    <div class="form-control mb-4">
+                        <label class="label">
+                            <span class="label-text">Keywords (comma-separated)</span>
+                        </label>
+                        <input type="text" id="edit-note-keywords" value="${note.keywords ? note.keywords.join(', ') : ''}" placeholder="keyword1, keyword2, keyword3" class="input input-bordered">
+                    </div>
+                    <div class="form-control mb-6">
+                        <label class="label">
+                            <span class="label-text">Note Content</span>
+                        </label>
+                        <textarea id="edit-note-content" placeholder="Enter your note..." class="textarea textarea-bordered" rows="4">${note.content}</textarea>
+                    </div>
+                    <div class="modal-action">
+                        <button class="btn" onclick="this.closest('.modal').remove()">Cancel</button>
+                        <button class="btn btn-primary" onclick="updateNote('${note.id}')">Update Note</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        /**
+         * Update an existing note
+         */
+        function updateNote(noteId) {
+            const note = userNotes.find(n => n.id === noteId);
+            if (!note) return;
+
+            const subject = document.getElementById('edit-note-subject').value.trim();
+            const keywordsText = document.getElementById('edit-note-keywords').value.trim();
+            const content = document.getElementById('edit-note-content').value.trim();
+
+            if (!content) {
+                showToast('Please enter note content', 'error');
+                return;
+            }
+
+            const keywords = keywordsText ? keywordsText.split(',').map(k => k.trim()).filter(k => k) : [];
+
+            note.subject = subject || 'General';
+            note.keywords = keywords;
+            note.content = content;
+
+            saveNotes();
+            renderNotes();
+
+            // Close modal
+            document.querySelector('.modal').remove();
+            showToast('Note updated successfully!', 'success');
+        }
+
+        /**
+         * Delete a note
+         */
+        function deleteNote(noteId) {
+            if (confirm('Are you sure you want to delete this note?')) {
+                userNotes = userNotes.filter(note => note.id !== noteId);
+                saveNotes();
+                renderNotes();
+                showToast('Note deleted', 'info');
+            }
+        }
+
+        /**
+         * Show toast notification
+         */
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-top toast-end`;
+            toast.innerHTML = `
+                <div class="alert alert-${type} shadow-lg">
+                    <div>
+                        <span>${message}</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // ==================== MEMORY SYSTEM ====================
+        
+        /**
+         * Generates a summary of recent conversation for long-term memory
+         */
+        function generateConversationSummary(recentMessages) {
+            if (recentMessages.length < 2) return null;
+            
+            const summary = {
+                timestamp: Date.now(),
+                topic: extractTopic(recentMessages),
+                keyPoints: extractKeyPoints(recentMessages),
+                resolution: getConversationResolution(recentMessages)
+            };
+            return summary;
+        }
+
+        /**
+         * Extracts the main topic from conversation
+         */
+        function extractTopic(messages) {
+            if (messages.length === 0) return 'General';
+            
+            const lastUserMsg = messages.filter(m => m.role === 'user').pop();
+            if (!lastUserMsg) return 'General';
+            
+            const words = lastUserMsg.content.split(/\s+/).slice(0, 5).join(' ');
+            return words.length > 50 ? words.substring(0, 50) + '...' : words;
+        }
+
+        /**
+         * Extracts key points from conversation
+         */
+        function extractKeyPoints(messages) {
+            const keyPoints = [];
+            let userQuestions = messages.filter(m => m.role === 'user');
+            
+            userQuestions.slice(-3).forEach(msg => {
+                if (msg.content.length > 20) {
+                    keyPoints.push(msg.content.substring(0, 100) + (msg.content.length > 100 ? '...' : ''));
+                }
+            });
+            
+            return keyPoints;
+        }
+
+        /**
+         * Determines if a conversation topic has been resolved
+         */
+        function getConversationResolution(messages) {
+            const lastMsg = messages[messages.length - 1];
+            if (!lastMsg) return 'ongoing';
+            
+            const content = lastMsg.content.toLowerCase();
+            if (content.includes('thank') || content.includes('perfect') || content.includes('done')) {
+                return 'resolved';
+            }
+            return 'ongoing';
+        }
+
+        /**
+         * Stores conversation to long-term memory
+         */
+        function addToMemory(summary) {
+            conversationMemory.push(summary);
+            
+            // Keep only last 20 summaries to prevent overflow
+            if (conversationMemory.length > 20) {
+                conversationMemory = conversationMemory.slice(-20);
+            }
+            
+            saveMemoryToStorage();
+        }
+
+        /**
+         * Retrieves relevant context from memory
+         */
+        function getRelevantContext(currentTopic) {
+            if (conversationMemory.length === 0) return '';
+            
+            // Find related memories based on topic similarity
+            const relevantMemories = conversationMemory
+                .filter(mem => mem && mem.topic)
+                .slice(-5)
+                .map(mem => `- Topic: "${mem.topic}" | Status: ${mem.resolution} | Key points: ${mem.keyPoints.join(', ')}`);
+            
+            return relevantMemories.length > 0 
+                ? `\n[Context from previous conversations: ${relevantMemories.join('\n')}]` 
+                : '';
+        }
+
+        /**
+         * Saves memory to localStorage
+         */
+        function saveMemoryToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(conversationMemory));
+            } catch (e) {
+                console.warn('Could not save memory to storage:', e);
+            }
+        }
+
+        /**
+         * Loads memory from localStorage
+         */
+        function loadMemoryFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.MEMORY);
+                conversationMemory = stored ? JSON.parse(stored) : [];
+            } catch (e) {
+                console.warn('Could not load memory from storage:', e);
+                conversationMemory = [];
+            }
+        }
+
+        // ==================== CHAT SESSION MANAGEMENT ====================
+
+        /**
+         * Creates a new chat session/node
+         */
+        function createNewChat() {
+            // Save current chat to history before creating new
+            if (currentChatId && messages.length > 0) {
+                saveCurrentChat();
+            }
+
+            // Generate conversation summary if chat had messages
+            if (messages.length >= 2) {
+                const summary = generateConversationSummary(messages);
+                if (summary) {
+                    addToMemory(summary);
+                }
+            }
+
+            currentChatId = `chat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+            messages = [];
+            chatContainer.innerHTML = '';
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            
+            saveChatSessions();
+            updateHistoryUI();
+        }
+
+        /**
+         * Saves current chat to sessions storage
+         */
+        function saveCurrentChat() {
+            if (!currentChatId) return;
+            
+            chatSessions[currentChatId] = {
+                id: currentChatId,
+                title: messages.length > 0 ? extractTopic(messages) : 'New Chat',
+                messages: [...messages],
+                timestamp: Date.now(),
+                mode: currentMode
+            };
+            
+            saveChatSessions();
+        }
+
+        /**
+         * Loads a specific chat from history
+         */
+        function loadChat(chatId) {
+            if (!chatSessions[chatId]) return;
+            
+            saveCurrentChat(); // Save current before switching
+            
+            const chat = chatSessions[chatId];
+            currentChatId = chatId;
+            messages = [...chat.messages];
+            currentMode = chat.mode;
+            
+            // Restore visual display
+            chatContainer.innerHTML = '';
+            messages.forEach((msg, index) => {
+                if (msg.role === 'user' || msg.role === 'assistant') {
+                    addMessage(msg.role, msg.content, false);
+                }
+            });
+            
+            updateChatTitle();
+            updateHistoryUI();
+        }
+
+        /**
+         * Updates the chat title in the navbar
+         */
+        function updateChatTitle() {
+            const titleElement = document.getElementById('chat-title');
+            if (currentChatId && chatSessions[currentChatId]) {
+                titleElement.textContent = chatSessions[currentChatId].title;
+            } else {
+                titleElement.textContent = 'New Chat';
+            }
+        }
+
+        /**
+         * Renames a chat session
+         */
+        function renameChat(chatId, newTitle) {
+            if (!chatSessions[chatId]) return false;
+            
+            chatSessions[chatId].title = newTitle.trim() || 'Untitled Chat';
+            if (chatId === currentChatId) {
+                updateChatTitle();
+            }
+            saveChatSessions();
+            return true;
+        }
+
+        /**
+         * Deletes a chat session
+         */
+        function deleteChat(chatId) {
+            if (!chatSessions[chatId]) return false;
+            
+            delete chatSessions[chatId];
+            saveChatSessions();
+            
+            // If deleted chat was current, load another or create new
+            if (chatId === currentChatId) {
+                const remainingChats = Object.keys(chatSessions);
+                if (remainingChats.length > 0) {
+                    loadChat(remainingChats[0]);
+                } else {
+                    createNewChat();
+                }
+            }
+            return true;
+        }
+
+        /**
+         * Exports a single chat as JSON
+         */
+        function exportChat(chatId) {
+            if (!chatSessions[chatId]) return;
+            
+            const chat = chatSessions[chatId];
+            const dataStr = JSON.stringify(chat, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `chat-${chat.title.replace(/\s+/g, '-')}-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        /**
+         * Exports all chats as JSON
+         */
+        function exportAllChats() {
+            const dataStr = JSON.stringify(chatSessions, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `ai-agent-chats-${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+        }
+
+        /**
+         * Imports chats from JSON file
+         */
+        function importChats(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    
+                    // Detect if single chat or multiple
+                    if (imported.messages && imported.id) {
+                        // Single chat
+                        const newId = `chat-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+                        chatSessions[newId] = { ...imported, id: newId };
+                        alert('Chat imported successfully!');
+                    } else if (typeof imported === 'object') {
+                        // Multiple chats
+                        Object.values(imported).forEach(chat => {
+                            if (chat.messages && chat.id) {
+                                chatSessions[chat.id] = chat;
+                            }
+                        });
+                        alert(`${Object.keys(imported).length} chats imported successfully!`);
+                    }
+                    
+                    saveChatSessions();
+                    loadChatSessions();
+                } catch (err) {
+                    alert('Error importing chats: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /**
+         * Saves all chat sessions to localStorage
+         */
+        function saveChatSessions() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.CHATS, JSON.stringify(chatSessions));
+                localStorage.setItem(STORAGE_KEYS.CURRENT_CHAT, currentChatId);
+            } catch (e) {
+                console.warn('Could not save chat sessions:', e);
+            }
+        }
+
+        /**
+         * Loads all chat sessions from localStorage
+         */
+        function loadChatSessions() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.CHATS);
+                chatSessions = stored ? JSON.parse(stored) : {};
+                
+                const savedChatId = localStorage.getItem(STORAGE_KEYS.CURRENT_CHAT);
+                if (savedChatId && chatSessions[savedChatId]) {
+                    loadChat(savedChatId);
+                } else if (Object.keys(chatSessions).length > 0) {
+                    // Load most recent chat
+                    const mostRecentId = Object.keys(chatSessions).sort(
+                        (a, b) => chatSessions[b].timestamp - chatSessions[a].timestamp
+                    )[0];
+                    loadChat(mostRecentId);
+                } else {
+                    createNewChat();
+                }
+            } catch (e) {
+                console.warn('Could not load chat sessions:', e);
+                createNewChat();
+            }
+        }
+
+        /**
+         * Updates history sidebar UI
+         */
+        function updateHistoryUI() {
+            const historyBtn = document.getElementById('nav-history');
+            if (!historyBtn) return;
+            
+            historyBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                showChatHistory();
+            });
+        }
+
+        /**
+         * Shows modal with chat history and CRUD controls
+         */
+        function showChatHistory() {
+            const sortedChats = Object.values(chatSessions).sort(
+                (a, b) => b.timestamp - a.timestamp
+            );
+            
+            let historyHTML = `
+                <div class="modal modal-open">
+                    <div class="modal-box glass bg-gradient-to-br from-gray-900 to-black max-w-2xl">
+                        <h3 class="font-bold text-lg text-platinum mb-4">📚 Chat History & Management</h3>
+                        
+                        <div class="tabs tabs-bordered mb-4">
+                            <input type="radio" name="history-tabs" class="tab" aria-label="Chats" checked />
+                            <div class="tab-content overflow-y-auto max-h-96 space-y-2">
+            `;
+            
+            if (sortedChats.length === 0) {
+                historyHTML += '<div class="text-center text-platinum/50 py-8">No chats yet. Start a conversation!</div>';
+            } else {
+                sortedChats.forEach(chat => {
+                    const date = new Date(chat.timestamp).toLocaleDateString();
+                    const isActive = chat.id === currentChatId;
+                    const bgClass = isActive ? 'bg-red-700/50 border-red-500' : 'bg-white/5 border-white/[0.1] hover:bg-white/10';
+                    
+                    historyHTML += `
+                        <div class="p-3 rounded-lg ${bgClass} border transition-all group">
+                            <div class="flex items-center justify-between gap-3">
+                                <div class="flex-1 min-w-0 cursor-pointer" onclick="window.loadChatFromHistory('${chat.id}')">
+                                    <div class="font-semibold text-platinum text-sm truncate">${escapeHtml(chat.title)}</div>
+                                    <div class="text-xs text-platinum/50">${date} • ${chat.messages.length} messages</div>
+                                </div>
+                                <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                    <button class="btn btn-xs btn-ghost" onclick="window.showRenameModal('${chat.id}')" data-tip="Rename">
+                                        ✏️
+                                    </button>
+                                    <button class="btn btn-xs btn-ghost text-yellow-400" onclick="window.exportChatFile('${chat.id}')" data-tip="Export">
+                                        📥
+                                    </button>
+                                    <button class="btn btn-xs btn-ghost text-red-400" onclick="window.deleteChatConfirm('${chat.id}')" data-tip="Delete">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            historyHTML += `
+                            </div>
+                            
+                            <input type="radio" name="history-tabs" class="tab" aria-label="Manage" />
+                            <div class="tab-content p-4 space-y-3">
+                                <div class="space-y-2">
+                                    <h4 class="font-semibold text-platinum">Bulk Operations</h4>
+                                    <button class="btn btn-primary btn-sm w-full" onclick="window.exportAllChatsFile()">
+                                        📤 Export All Chats
+                                    </button>
+                                    <button class="btn btn-outline btn-sm w-full" onclick="window.showImportModal()">
+                                        📥 Import Chats
+                                    </button>
+                                    <button class="btn btn-outline btn-sm w-full" onclick="window.clearAllChatsConfirm()">
+                                        🗑️ Clear All Chats
+                                    </button>
+                                </div>
+                                <div class="divider my-2"></div>
+                                <div class="text-xs text-platinum/50">
+                                    <p>📊 Total Chats: <span class="font-bold">${sortedChats.length}</span></p>
+                                    <p>💬 Total Messages: <span class="font-bold">${sortedChats.reduce((sum, c) => sum + c.messages.length, 0)}</span></p>
+                                    <p>💾 Storage Used: <span class="font-bold">${(new Blob([JSON.stringify(chatSessions)]).size / 1024).toFixed(2)} KB</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="modal-action">
+                            <button class="btn btn-primary" onclick="this.closest('.modal').remove()">Close</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const modal = document.createElement('div');
+            modal.innerHTML = historyHTML;
+            document.body.appendChild(modal);
+        }
+
+        /**
+         * HTML escape function for safety
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== WINDOW FUNCTIONS FOR MODAL INTERACTIONS ====================
+
+        window.loadChatFromHistory = function(chatId) {
+            loadChat(chatId);
+            document.querySelector('.modal')?.remove();
+        };
+
+        window.showRenameModal = function(chatId) {
+            const chat = chatSessions[chatId];
+            if (!chat) return;
+            
+            const newTitle = prompt('Rename chat:', chat.title);
+            if (newTitle && newTitle.trim()) {
+                renameChat(chatId, newTitle);
+                showChatHistory(); // Refresh modal
+            }
+        };
+
+        window.deleteChatConfirm = function(chatId) {
+            const chat = chatSessions[chatId];
+            if (!chat) return;
+            
+            if (confirm(`Delete chat "${chat.title}"? This cannot be undone.`)) {
+                deleteChat(chatId);
+                showChatHistory(); // Refresh modal
+            }
+        };
+
+        window.exportChatFile = function(chatId) {
+            exportChat(chatId);
+        };
+
+        window.exportAllChatsFile = function() {
+            exportAllChats();
+        };
+
+        window.showImportModal = function() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    importChats(file);
+                    document.querySelector('.modal')?.remove();
+                }
+            };
+            input.click();
+        };
+
+        window.clearAllChatsConfirm = function() {
+            if (confirm('Delete ALL chats? This cannot be undone.')) {
+                if (confirm('Are you absolutely sure? This will delete ' + Object.keys(chatSessions).length + ' chats.')) {
+                    chatSessions = {};
+                    saveChatSessions();
+                    createNewChat();
+                    document.querySelector('.modal')?.remove();
+                }
+            }
+        };
+
+        // ==================== THEME SYSTEM ====================
+
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'custom';
+            changeTheme(savedTheme);
+            themeSelector.value = savedTheme;
+        }
+
+        function changeTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem(STORAGE_KEYS.THEME, theme);
+
+            // Apply custom styling for light theme
+            if (theme === 'light') {
+                document.documentElement.style.setProperty('--text-color', 'white');
+                document.documentElement.style.setProperty('--bg-color', '#1a1a1a');
+                document.documentElement.style.setProperty('--card-bg', 'rgba(255, 255, 255, 0.1)');
+                document.documentElement.style.setProperty('--border-color', 'rgba(255, 255, 255, 0.2)');
+            } else {
+                // Reset for other themes
+                document.documentElement.style.removeProperty('--text-color');
+                document.documentElement.style.removeProperty('--bg-color');
+                document.documentElement.style.removeProperty('--card-bg');
+                document.documentElement.style.removeProperty('--border-color');
+            }
+        }
+
+        themeSelector.addEventListener('change', (e) => {
+            changeTheme(e.target.value);
+        });
+
+        // ==================== MODE SYSTEM ====================
+
+        const modeButtons = document.querySelectorAll('[id^="mode-"]');
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                modeButtons.forEach(b => b.classList.remove('btn-primary'));
+                modeButtons.forEach(b => b.classList.add('btn-outline'));
+                e.target.classList.remove('btn-outline');
+                e.target.classList.add('btn-primary');
+                currentMode = e.target.dataset.mode;
+                console.log(`Switched to ${currentMode} mode`);
+            });
+        });
+
+        // ==================== NEW CHAT & NAVIGATION ====================
+        document.getElementById('new-chat-btn').addEventListener('click', () => {
+            if (messages.length > 0 && confirm('Save current chat and start new?')) {
+                createNewChat();
+            } else if (messages.length === 0) {
+                createNewChat();
+            }
+        });
+
+        document.getElementById('edit-title-btn').addEventListener('click', () => {
+            if (!currentChatId) return;
+            
+            const currentTitle = chatSessions[currentChatId]?.title || 'New Chat';
+            const newTitle = prompt('Enter new chat title:', currentTitle);
+            
+            if (newTitle && newTitle.trim()) {
+                renameChat(currentChatId, newTitle);
+            }
+        });
+
+        document.getElementById('delete-chat-btn').addEventListener('click', () => {
+            if (!currentChatId) return;
+            
+            const chat = chatSessions[currentChatId];
+            if (confirm(`Delete chat "${chat.title}"? This cannot be undone.`)) {
+                deleteChat(currentChatId);
+            }
+        });
+
+        document.getElementById('nav-history').addEventListener('click', (e) => {
+            e.preventDefault();
+            showChatHistory();
+        });
+
+        document.getElementById('nav-categories').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('AI Modes/Categories feature coming soon!');
+        });
+
+        document.getElementById('nav-library').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('Library feature coming soon!');
+        });
+
+        document.getElementById('nav-auth').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('Authentication feature coming soon!');
+        });
+
+        document.getElementById('nav-settings').addEventListener('click', (e) => {
+            e.preventDefault();
+            alert('Settings panel coming soon!');
+        });
+
+        // ==================== MESSAGE DISPLAY ====================
+
+        function addMessage(role, content, isStreaming = false) {
+            const chatDiv = document.createElement('div');
+            chatDiv.id = `chat-msg-${messages.length}`;
+            chatDiv.classList.add('chat', role === 'user' ? 'chat-end' : 'chat-start');
+
+            const bubble = document.createElement('div');
+            bubble.classList.add('chat-bubble', role === 'user' ? 'chat-bubble-primary' : 'chat-bubble-secondary');
+
+            if (role === 'assistant') {
+                // Add Koda logo for AI messages
+                const logoDiv = document.createElement('div');
+                logoDiv.classList.add('flex', 'items-center', 'mb-2');
+                logoDiv.innerHTML = `
+                    <img src="kodalogo.jpg" alt="Koda AI" class="w-6 h-6 mr-2 rounded-full object-contain">
+                    <span class="text-sm font-semibold text-gradient">Koda AI</span>
+                `;
+                bubble.appendChild(logoDiv);
+            }
+
+            if (isStreaming) {
+                bubble.innerHTML += marked.parse(content);
+            } else {
+                bubble.innerHTML += marked.parse(content);
+            }
+
+            if (isStreaming && role === 'assistant') {
+                bubble.classList.add('typing');
+            }
+
+            chatDiv.appendChild(bubble);
+            chatContainer.appendChild(chatDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            return bubble;
+        }
+
+        // ==================== MESSAGE SENDING ====================
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) {
+                userInput.focus();
+                return;
+            }
+
+            if (!API_KEY.startsWith('xai-')) {
+                alert('⚠️ Please enter a valid xAI API key in the script (starts with "xai-").');
+                return;
+            }
+
+            // Ensure chat ID exists
+            if (!currentChatId) {
+                createNewChat();
+            }
+
+            // Add user message
+            messages.push({ role: 'user', content: text });
+            addMessage('user', text, false);
+            userInput.value = '';
+            userInput.style.height = 'auto';
+            sendBtn.disabled = true;
+
+            // Add placeholder for assistant response
+            const assistantMsg = { role: 'assistant', content: '' };
+            messages.push(assistantMsg);
+            const assistantBubble = addMessage('assistant', '⏳ Thinking...', true);
+
+            try {
+                const systemPrompt = getSystemPrompt(currentMode);
+                const contextualMemory = getRelevantContext(messages[messages.length - 2].content);
+                
+                // Prepare messages with memory context
+                const messagesWithContext = [
+                    { role: 'system', content: systemPrompt + contextualMemory },
+                    ...messages.slice(0, -1) // Exclude the placeholder assistant message
+                ];
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: messagesWithContext,
+                        stream: true,
+                        temperature: 0.7
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let assistantContent = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value);
+                    const lines = chunk.split('\n');
+                    
+                    for (const line of lines) {
+                        if (line.startsWith('data: ')) {
+                            const data = line.slice(6);
+                            if (data === '[DONE]') continue;
+                            try {
+                                const json = JSON.parse(data);
+                                const delta = json.choices[0]?.delta?.content;
+                                if (delta) {
+                                    assistantContent += delta;
+                                    assistantBubble.innerHTML = marked.parse(assistantContent);
+                                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                                }
+                            } catch (e) {
+                                // Silently ignore parse errors
+                            }
+                        }
+                    }
+                }
+
+                assistantMsg.content = assistantContent;
+                assistantBubble.classList.remove('typing');
+                
+                // Save chat after successful response
+                saveCurrentChat();
+
+            } catch (error) {
+                assistantBubble.innerHTML = `<strong>❌ Error:</strong> ${error.message}`;
+                assistantBubble.classList.remove('typing');
+                messages.pop(); // Remove failed assistant message
+            }
+
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        /**
+         * Get system prompt based on current mode
+         */
+        function getSystemPrompt(mode) {
+            const prompts = {
+                'brainstorm': 'You are a creative brainstorming assistant. Help the user generate innovative ideas, explore possibilities, and think outside the box. Remember context from previous conversations and build upon it.',
+                'web': 'You are a web search assistant. Provide current information and web-based context. Reference previous discussions when relevant.',
+                'code': 'You are an expert coding assistant. Help the user write, debug, and optimize code. Provide clear explanations and best practices. Remember code patterns and preferences discussed earlier.',
+                'image': 'You are an image analysis and generation assistant. Help describe, analyze, or suggest image creation ideas. Reference visual styles discussed previously.'
+            };
+            return prompts[mode] || prompts['brainstorm'];
+        }
+
+        // ==================== EVENT LISTENERS ====================
+
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Auto-resize textarea
+        userInput.addEventListener('input', () => {
+            userInput.style.height = 'auto';
+            userInput.style.height = Math.min(userInput.scrollHeight, 150) + 'px';
+        });
+
+        // ==================== INITIALIZATION ====================
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initializeTheme();
+            initializeNotes();
+            loadMemoryFromStorage();
+            loadChatSessions();
+            userInput.focus();
+        });
+
+        // Auto-save chat periodically
+        setInterval(() => {
+            if (currentChatId && messages.length > 0) {
+                saveCurrentChat();
+            }
+        }, 30000); // Save every 30 seconds
+    </script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "koda-ai-chat",
+  "version": "1.0.0",
+  "description": "Koda AI Chat Interface",
+  "scripts": {
+    "build-css": "npx tailwindcss-cli -i ./css/input.css -o ./css/output.css --watch",
+    "build-css-once": "npx tailwindcss-cli -i ./css/input.css -o ./css/output.css"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.4.23",
+    "daisyui": "^5.5.14",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "tailwindcss-cli": "^0.1.2"
+  }
+}
